@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Belagavi Proteins Pvt Ltd — Plant Operations &amp; Checklist System</title>
+  <!-- SheetJS for native .xlsx Excel Exports in Manager Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #A51D59;
+      --primary-dark: #7D1241;
+      --primary-light: #FDF2F7;
+      --accent: #B81D62;
+      --dark: #18181B;
+      --bg: #F4F4F6;
+      --card: #FFFFFF;
+      --border: #E2D9DE;
+      --text: #1F1F24;
+      --muted: #666068;
+      --ok: #15803D;
+      --ok-bg: #DCFCE7;
+      --fail: #B91C1C;
+      --fail-bg: #FEE2E2;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: var(--dark);
+      color: #FFF;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; letter-spacing: 1px;
+    }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 12px; color: #D4C8CE; }
+    .status-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+      background: #2A2A30; color: #FFF; border: 1px solid #3F3F46;
+    }
+    .pill.online { background: #14532D; border-color: #22C55E; color: #DCFCE7; }
+    .pill.offline { background: #7F1D1D; border-color: #EF4444; color: #FEE2E2; }
+
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 16px 60px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    h2, h3 { margin: 0 0 12px; color: var(--dark); }
+    .section-banner {
+      background: var(--primary); color: #FFF; padding: 10px 16px;
+      border-radius: 8px; font-weight: 700; font-size: 15px;
+      margin: 20px 0 12px; letter-spacing: 0.3px;
+    }
+
+    /* INPUTS & BUTTONS */
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #CFC3C9;
+      border-radius: 10px; font-size: 16px; background: #FFF; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 10px; border: none;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #FFF; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-dark { background: var(--dark); color: #FFF; }
+    .btn-outline { background: #FFF; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-ok { background: var(--ok); color: #FFF; }
+    .btn-warn { background: var(--warn); color: #FFF; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; }
+
+    /* CHOICE TOGGLE BUTTONS FOR PLANT FLOOR */
+    .choice-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .choice-btn {
+      flex: 1; min-width: 84px; padding: 11px 10px; border-radius: 9px;
+      border: 2px solid #D1C7CC; background: #FAFAFA; font-weight: 700;
+      font-size: 14px; cursor: pointer; text-align: center; color: var(--text);
+    }
+    .choice-btn.active-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .choice-btn.active-fail { background: var(--fail-bg); border-color: var(--fail); color: var(--fail); }
+    .choice-btn.active-neutral { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* CHECKLIST ITEM ROW */
+    .chk-row {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      margin-bottom: 10px; background: #FFF;
+    }
+    .chk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .chk-title { font-weight: 700; font-size: 15px; }
+    .chk-meta { font-size: 12px; color: var(--muted); }
+    .target-tag {
+      background: var(--primary-light); color: var(--primary);
+      padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .parallel-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    }
+    .unit-box { background: #FAF7F9; padding: 10px; border-radius: 8px; border: 1px solid #EAE0E5; }
+    .unit-label { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; }
+
+    /* TABS */
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border);
+      background: #FFF; font-weight: 700; cursor: pointer; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th { background: var(--primary); color: #FFF; font-weight: 700; }
+    tr:nth-child(even) td { background: #FAF6F8; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #FFF; border-radius: 14px; max-width: 560px; width: 100%;
+      padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+
+    .hidden { display: none !important; }
+    .alert { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin-bottom: 14px; }
+    .alert-err { background: var(--fail-bg); color: var(--fail); border: 1px solid #FCA5A5; }
+    .alert-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86EFAC; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #FCD34D; }
+
+    /* PRINT STYLES */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: #FFF; color: #000; padding: 0;
+      }
+      .no-print { display: none !important; }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <div class="topbar no-print">
+    <div class="brand-box">
+      <div class="brand-badge">BP</div>
+      <div>
+        <div class="brand-title" id="hdrCompany">BELAGAVI PROTEINS PRIVATE LIMITED</div>
+        <div class="brand-sub" id="hdrSub">Kittur, Karnataka • Digital Plant Operations &amp; Attendance</div>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span class="pill" id="istClock">Loading IST...</span>
+      <span class="pill online" id="netBadge">Online</span>
+      <button class="btn btn-warn btn-sm hidden" id="syncQueueBtn" onclick="flushOfflineQueue()">Sync Pending (<span id="queueCount">0</span>)</button>
+      <button class="btn btn-outline btn-sm hidden" id="logoutBtn" style="background:#FFF;" onclick="logoutSession()">Punch Out / Lock</button>
+    </div>
+  </div>
+
+  <div class="container no-print">
+    <div id="globalAlert"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: LOGIN SCREEN (EMPLOYEE & PLANT MANAGER)                       -->
+    <!-- ===================================================================== -->
+    <div id="viewLogin" class="card" style="max-width:520px; margin:30px auto;">
+      <h2 style="color:var(--primary);">Operator &amp; Manager Login</h2>
+      <p style="color:var(--muted); font-size:14px; margin-top:0;">Select your Employee ID, verify the active shift, and enter your 4-digit PIN to Punch In.</p>
+
+      <div style="margin-bottom:14px;">
+        <label>Active Shift (Auto-Detected via IST)</label>
+        <select id="loginShift"></select>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label>Employee / Manager ID</label>
+        <select id="loginEmpSelect" onchange="document.getElementById('loginEmpId').value = this.value">
+          <option value="">-- Loading Employees --</option>
+        </select>
+        <input type="text" id="loginEmpId" placeholder="Or type ID (e.g., EMP01 or MGR01)" style="margin-top:8px;" />
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label>4-Digit Security PIN</label>
+        <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; font-size:17px; padding:14px;" onclick="handleLogin()">Punch In &amp; Open Workspace</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: OPERATOR WORKSPACE                                            -->
+    <!-- ===================================================================== -->
+    <div id="viewOperator" class="hidden">
+      <!-- Active Shift & Dual-Operator Bar -->
+      <div class="card" style="border-left: 6px solid var(--primary);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:13px; color:var(--muted); font-weight:700;">ACTIVE SHIFT &amp; DUTY LOG</div>
+            <div style="font-size:18px; font-weight:800;" id="opShiftBanner">-</div>
+            <div style="margin-top:6px; font-size:14px;">
+              <strong>Operator 1:</strong> <span id="op1Display">-</span>
+              <span id="op2Wrapper" class="hidden"> &nbsp;|&nbsp; <strong>Operator 2:</strong> <span id="op2Display">-</span></span>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="addOp2Btn" onclick="openCoOpModal('CO_OP')">+ Add 2nd Operator (Same Shift)</button>
+            <button class="btn btn-dark btn-sm" onclick="logoutSession()">End Duty &amp; Punch Out</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Selector Cards -->
+      <div id="opChecklistPicker">
+        <h3>Select Assigned Checklist</h3>
+        <div class="grid-3" id="assignedChecklistsGrid"></div>
+      </div>
+
+      <!-- Active Checklist Form -->
+      <div id="opFormContainer" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+            <div>
+              <h2 id="activeFormTitle" style="color:var(--primary); margin:0;">Checklist</h2>
+              <div class="chk-meta" id="activeFormMeta">-</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="backToChecklistList()">← Switch Checklist</button>
+          </div>
+
+          <div id="dynamicFormBody"></div>
+
+          <!-- Shift Handover Incoming Operator Acceptance Section (Only for CHK_SHIFT_HANDOVER) -->
+          <div id="handoverAcceptBox" class="hidden" style="background:var(--primary-light); border:2px solid var(--primary); border-radius:12px; padding:16px; margin-top:18px;">
+            <h3 style="color:var(--primary); margin-top:0;">Next-Shift Incoming Operator Handover Acceptance</h3>
+            <p style="font-size:14px; margin:0 0 12px;">At least one incoming operator from the next shift must enter their PIN to accept and verify this handover.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="openCoOpModal('HANDOVER_1')">Verify Incoming Operator 1</button>
+              <button class="btn btn-outline btn-sm" onclick="openCoOpModal('HANDOVER_2')">+ Verify Incoming Operator 2 (Optional)</button>
+            </div>
+            <div style="margin-top:10px; font-size:14px; font-weight:700;" id="handoverAcceptedDisplay">Status: Pending Incoming Operator Verification</div>
+          </div>
+
+          <!-- General Shift Remarks -->
+          <div style="margin-top:18px;">
+            <label>Overall Shift Remarks / Escalations (Optional)</label>
+            <textarea id="formOverallRemarks" rows="2" placeholder="Enter any general observations or notes for the Plant Manager..."></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+            <button class="btn btn-dark" style="flex:1;" onclick="submitChecklist('Draft')">Save Draft (Mid-Shift)</button>
+            <button class="btn btn-ok" style="flex:2; font-size:17px;" onclick="submitChecklist('Submitted')">Final Submit &amp; Record IST Timestamp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: PLANT MANAGER DASHBOARD                                       -->
+    <!-- ===================================================================== -->
+    <div id="viewManager" class="hidden">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchMgrTab('reports', this)">1. Monitor, Print &amp; Export Sheets</button>
+        <button class="tab-btn" onclick="switchMgrTab('attendance', this)">2. Employee Attendance (IST)</button>
+        <button class="tab-btn" onclick="switchMgrTab('users', this)">3. Manage Employees</button>
+        <button class="tab-btn" onclick="switchMgrTab('shifts', this)">4. Shift Schedule</button>
+        <button class="tab-btn" onclick="switchMgrTab('builder', this)">5. Edit / Add Checklists &amp; Boilers</button>
+        <button class="tab-btn" onclick="switchMgrTab('pdfsettings', this)">6. Letterhead &amp; PDF Settings</button>
+      </div>
+
+      <!-- TAB 1: SEPARATE PRINTING & EXPORT PER SHEET -->
+      <div id="mgrTab_reports">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h2 style="margin:0; color:var(--primary);">Checklist Reports — Separate Print &amp; Excel Export</h2>
+            <button class="btn btn-primary btn-sm" onclick="loadManagerData()">↻ Refresh Live Data</button>
+          </div>
+          <div class="grid-3" style="margin-top:14px;">
+            <div>
+              <label>From Date</label>
+              <input type="date" id="repFromDate" />
+            </div>
+            <div>
+              <label>To Date (Leave same for Single Day)</label>
+              <input type="date" id="repToDate" />
+            </div>
+            <div>
+              <label>Shift Filter</label>
+              <select id="repShiftFilter">
+                <option value="ALL">All Shifts</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separate Cards for Each Checklist + Attendance -->
+        <div class="grid-2" id="separateChecklistCards"></div>
+
+        <!-- Live Preview Table of Filtered Logs -->
+        <div class="card">
+          <h3>Matching Submissions Log</h3>
+          <div class="table-wrap">
+            <table id="mgrLogsTable">
+              <thead>
+                <tr>
+                  <th>Date (IST)</th>
+                  <th>Shift</th>
+                  <th>Checklist</th>
+                  <th>Operators (Punch-In IST)</th>
+                  <th>Status</th>
+                  <th>Submitted At (IST)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EMPLOYEE ATTENDANCE REGISTER -->
+      <div id="mgrTab_attendance" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0; color:var(--primary);">Employee Punch-In / Punch-Out Attendance Register (IST)</h2>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="exportAttendanceExcel()">Download Attendance Excel (.xlsx)</button>
+              <button class="btn btn-primary btn-sm" onclick="openCustomPrintModal('ATTENDANCE')">Print / Save Attendance PDF</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div><label>From Date</label><input type="date" id="attFromDate" onchange="renderAttendanceTable()" /></div>
+            <div><label>To Date</label><input type="date" id="attToDate" onchange="renderAttendanceTable()" /></div>
+          </div>
+          <div class="table-wrap">
+            <table id="attendanceTable">
+              <thead>
+                <tr>
+                  <th>Date (IST)</th>
+                  <th>Emp ID</th>
+                  <th>Employee Name</th>
+                  <th>Role</th>
+                  <th>Shift</th>
+                  <th>Punch-In (IST)</th>
+                  <th>Punch-Out (IST)</th>
+                  <th>Duration (Mins)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MANAGE EMPLOYEES -->
+      <div id="mgrTab_users" class="hidden">
+        <div class="card">
+          <h2 style="color:var(--primary);">Enroll / Update Employee</h2>
+          <div class="grid-3">
+            <div><label>Employee ID</label><input type="text" id="admEmpId" placeholder="e.g., EMP05" /></div>
+            <div><label>Full Name</label><input type="text" id="admEmpName" placeholder="e.g., Ramesh Kumar" /></div>
+            <div>
+              <label>Assigned Role</label>
+              <select id="admEmpRole">
+                <option value="Boiler Operator">Boiler Operator</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Mechanic">Mechanic</option>
+                <option value="Shift In-Charge">Shift In-Charge</option>
+                <option value="Manager">Manager</option>
+              </select>
+            </div>
+            <div><label>4-Digit PIN</label><input type="text" id="admEmpPin" maxlength="6" placeholder="e.g., 5678" /></div>
+            <div>
+              <label>Account Status</label>
+              <select id="admEmpStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive (Revoke Access)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" style="width:100%;" onclick="saveEmployeeAdmin()">Save Employee</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Enrolled Staff Directory</h3>
+          <div class="table-wrap">
+            <table id="usersDirTable">
+              <thead><tr><th>Emp ID</th><th>Name</th><th>Role</th><th>Status</th><th>Quick Edit</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SHIFT SCHEDULE CONFIG -->
+      <div id="mgrTab_shifts" class="hidden">
+        <div class="card">
+          <h2 style="color:var(--primary);">Configure Shift Timings (IST 24-Hour Format)</h2>
+          <div class="grid-3">
+            <div><label>Shift ID (Leave blank for new)</label><input type="text" id="admShiftId" placeholder="e.g., SHF_1" /></div>
+            <div><label>Shift Display Name</label><input type="text" id="admShiftName" placeholder="e.g., Shift 1 (06:00 - 14:00)" /></div>
+            <div><label>Start Time (HH:MM)</label><input type="time" id="admShiftStart" /></div>
+            <div><label>End Time (HH:MM)</label><input type="time" id="admShiftEnd" /></div>
+            <div>
+              <label>Status</label>
+              <select id="admShiftStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" style="width:100%;" onclick="saveShiftAdmin()">Save Shift Timing</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table id="shiftsDirTable">
+              <thead><tr><th>Shift ID</th><th>Shift Name</th><th>Start</th><th>End</th><th>Status</th><th>Edit</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ADD / EDIT CHECKLISTS & EXPAND PARALLEL BOILERS -->
+      <div id="mgrTab_builder" class="hidden">
+        <div class="card" style="border-left:5px solid var(--primary);">
+          <h2 style="color:var(--primary);">Expand Parallel Equipment (e.g., Add Boiler 3 or Cooker D)</h2>
+          <div class="grid-3">
+            <div>
+              <label>Target Checklist</label>
+              <select id="expChkId">
+                <option value="CHK_OP_SHIFT">Shift In-Charge / Operator Checklist</option>
+                <option value="CHK_SHIFT_HANDOVER">Shift Handover Form</option>
+              </select>
+            </div>
+            <div>
+              <label>Equipment Section</label>
+              <select id="expSection">
+                <option value="BOILER">BOILER (Operator Checklist)</option>
+                <option value="BOILER HANDOVER">BOILER HANDOVER (Handover Form)</option>
+                <option value="COOKER HANDOVER">COOKER HANDOVER (Handover Form)</option>
+              </select>
+            </div>
+            <div>
+              <label>New Parallel Unit Name</label>
+              <input type="text" id="expNewUnit" placeholder="e.g., Boiler 3 or Boiler C" />
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="addParallelUnitAdmin()">+ Add Parallel Column Now</button>
+        </div>
+
+        <div class="card">
+          <h2 style="color:var(--primary);">Add New Checklist or Checkpoint Item</h2>
+          <div class="grid-3">
+            <div><label>Checklist ID</label><input type="text" id="bldChkId" placeholder="e.g., CHK_OP_SHIFT or CHK_NEW" /></div>
+            <div><label>Checklist Name</label><input type="text" id="bldChkName" placeholder="e.g., Shift In-Charge / Operator Checklist" /></div>
+            <div><label>Assigned Roles (comma-separated)</label><input type="text" id="bldRoles" value="Boiler Operator" /></div>
+            <div><label>Section / Equipment Group</label><input type="text" id="bldSection" placeholder="e.g., BOILER" /></div>
+            <div><label>Equipment Name</label><input type="text" id="bldEquip" placeholder="e.g., Boiler Feed Pump" /></div>
+            <div><label>Checkpoint Question</label><input type="text" id="bldItem" placeholder="e.g., Check pump discharge pressure" /></div>
+            <div><label>Target Spec</label><input type="text" id="bldTarget" value="OK" /></div>
+            <div>
+              <label>Input Type</label>
+              <select id="bldType">
+                <option value="OK_NOTOK">OK / Not OK</option>
+                <option value="PASS_FAIL">Pass / Fail</option>
+                <option value="NUMBER">Numeric Reading</option>
+                <option value="SELECT">Custom Dropdown</option>
+                <option value="TEXT">Text Note</option>
+              </select>
+            </div>
+            <div><label>Unit / Parallel Units</label><input type="text" id="bldUnit" placeholder="Unit (e.g. bar) or Single" /></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="addChecklistItemAdmin()">+ Save Checkpoint to Master</button>
+        </div>
+      </div>
+
+      <!-- TAB 6: LETTERHEAD IMAGE & PDF CUSTOMIZATION DEFAULTS -->
+      <div id="mgrTab_pdfsettings" class="hidden">
+        <div class="card">
+          <h2 style="color:var(--primary);">Company Letterhead &amp; Report Header Settings</h2>
+          <p style="font-size:14px; color:var(--muted);">Upload your official Belagavi Proteins letterhead banner image (stored locally on this device) or paste an image URL so every PDF printout carries your official header.</p>
+          <div class="grid-2">
+            <div>
+              <label>Upload Letterhead Header Image (PNG / JPG)</label>
+              <input type="file" accept="image/*" onchange="handleLetterheadUpload(event)" />
+            </div>
+            <div>
+              <label>Company Name</label>
+              <input type="text" id="setCompanyName" value="BELAGAVI PROTEINS PRIVATE LIMITED" />
+            </div>
+            <div>
+              <label>Default Sub-Heading / Plant Location</label>
+              <input type="text" id="setSubHeading" value="Kittur, Karnataka • ISO &amp; Plant Operations Record" />
+            </div>
+            <div>
+              <label>Default Paper Size</label>
+              <select id="setDefaultPaper">
+                <option value="A4">A4</option>
+                <option value="Letter">Letter</option>
+                <option value="Legal">Legal</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <label>Current Letterhead Preview</label>
+            <div id="letterheadPreviewBox" style="border:1px dashed var(--border); padding:10px; border-radius:8px; text-align:center; background:#FAFAFA;">
+              No custom letterhead image uploaded yet (Default Belagavi Proteins header will be used).
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="savePdfBranding()">Save Branding Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CO-OPERATOR / INCOMING HANDOVER PIN VERIFICATION             -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop no-print" id="pinModal">
+    <div class="modal-box">
+      <h3 id="pinModalTitle" style="color:var(--primary);">Verify Operator PIN</h3>
+      <p id="pinModalDesc" style="font-size:14px; color:var(--muted);"></p>
+      <div style="margin-bottom:12px;">
+        <label>Select Employee</label>
+        <select id="modalEmpSelect" onchange="document.getElementById('modalEmpId').value=this.value"></select>
+        <input type="text" id="modalEmpId" placeholder="Employee ID" style="margin-top:8px;" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Enter PIN</label>
+        <input type="password" id="modalEmpPin" inputmode="numeric" maxlength="6" placeholder="••••" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('pinModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmPinModal()">Verify &amp; Attach</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CUSTOM PDF / PRINT CONFIGURATOR (PER SHEET)                  -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop no-print" id="printConfigModal">
+    <div class="modal-box">
+      <h3 style="color:var(--primary);">Customize PDF / Print Layout</h3>
+      <div style="margin-bottom:10px;">
+        <label>Report Main Heading</label>
+        <input type="text" id="prtMainTitle" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Sub-Heading (Department / Doc No. / Date Range)</label>
+        <input type="text" id="prtSubTitle" />
+      </div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div>
+          <label>Paper Size</label>
+          <select id="prtPaperSize">
+            <option value="A4">A4</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+          </select>
+        </div>
+        <div>
+          <label>Orientation</label>
+          <select id="prtOrientation">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </div>
+        <div>
+          <label>Table Font Size</label>
+          <select id="prtFontSize">
+            <option value="11px">Compact (11px)</option>
+            <option value="13px" selected>Normal (13px)</option>
+            <option value="15px">Large (15px)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Footer Note / Sign-Off Declaration</label>
+        <input type="text" id="prtFooterNote" value="Verified and recorded digitally in IST. Physical signatures required below for plant filing." />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('printConfigModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="executeCustomPrint()">Generate &amp; Print PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINTABLE A4/LETTER AREA -->
+  <div id="printArea"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (CONNECTED TO YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP)
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxOagDWVEGW6_QX8bDmoPnfiaLrXFfE6GUXRV1ADI1rW9ECcWuIpePnn6d4TU8VtxxG/exec";
+    const API_KEY = "BP_PLANT_2026_SECURE";
+
+    let STATE = {
+      bootstrap: null,
+      session: null,      // { op1, op2, shift, dateIST }
+      activeChecklist: null,
+      handoverTo1: null,
+      handoverTo2: null,
+      reportsCache: { shift_logs: [], attendance_logs: [] },
+      pinModalMode: null,
+      printTargetId: null,
+      inactivityTimer: null
+    };
+
+    // =========================================================================
+    // IST CLOCK & NETWORK MONITOR
+    // =========================================================================
+    function getISTDateString() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric"
+      }).formatToParts(new Date());
+      const d = parts.find(p => p.type === "day").value;
+      const m = parts.find(p => p.type === "month").value;
+      const y = parts.find(p => p.type === "year").value;
+      return `${d}-${m}-${y}`;
+    }
+
+    function getISTFullString() {
+      const timeStr = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      }).format(new Date());
+      return `${getISTDateString()} ${timeStr} IST`;
+    }
+
+    function getISOInputTodayIST() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric"
+      }).formatToParts(new Date());
+      return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
+    }
+
+    setInterval(() => {
+      document.getElementById("istClock").textContent = getISTFullString();
+    }, 1000);
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById("netBadge");
+      if (navigator.onLine) {
+        badge.textContent = "Online (IST Sync)";
+        badge.className = "pill online";
+        flushOfflineQueue();
+      } else {
+        badge.textContent = "Offline Mode (Local Save Active)";
+        badge.className = "pill offline";
+      }
+      refreshQueueBadge();
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    // =========================================================================
+    // API COMMUNICATION WITH LOCALSTORAGE OFFLINE QUEUE
+    // =========================================================================
+    async function apiCall(action, data = {}, queueIfOffline = false) {
+      const payload = Object.assign({ key: API_KEY, action: action }, data);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        return json;
+      } catch (err) {
+        if (queueIfOffline) {
+          const q = JSON.parse(localStorage.getItem("bp_offline_queue") || "[]");
+          q.push({ timestamp: getISTFullString(), payload: payload });
+          localStorage.setItem("bp_offline_queue", JSON.stringify(q));
+          refreshQueueBadge();
+          return { ok: true, offline_queued: true, saved_at_ist: getISTFullString() };
+        }
+        return { ok: false, error: "Network unreachable: " + err.message };
+      }
+    }
+
+    function refreshQueueBadge() {
+      const q = JSON.parse(localStorage.getItem("bp_offline_queue") || "[]");
+      const btn = document.getElementById("syncQueueBtn");
+      document.getElementById("queueCount").textContent = q.length;
+      if (q.length > 0) btn.classList.remove("hidden");
+      else btn.classList.add("hidden");
+    }
+
+    async function flushOfflineQueue() {
+      const q = JSON.parse(localStorage.getItem("bp_offline_queue") || "[]");
+      if (q.length === 0 || !navigator.onLine) return;
+      const remaining = [];
+      for (const item of q) {
+        try {
+          const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(item.payload) });
+          const json = await res.json();
+          if (!json.ok) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      localStorage.setItem("bp_offline_queue", JSON.stringify(remaining));
+      refreshQueueBadge();
+      if (remaining.length === 0) showAlert("All offline queued records synced to Google Sheets!", "ok");
+    }
+
+    function showAlert(msg, type = "ok") {
+      const box = document.getElementById("globalAlert");
+      const cls = type === "err" ? "alert-err" : (type === "warn" ? "alert-warn" : "alert-ok");
+      box.innerHTML = `<div class="alert ${cls}">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ""; }, 6000);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      updateOnlineStatus();
+      const todayISO = getISOInputTodayIST();
+      document.getElementById("repFromDate").value = todayISO;
+      document.getElementById("repToDate").value = todayISO;
+      document.getElementById("attFromDate").value = todayISO;
+      document.getElementById("attToDate").value = todayISO;
+
+      // Load saved letterhead preview if present
+      const savedLH = localStorage.getItem("bp_letterhead_b64");
+      if (savedLH) {
+        document.getElementById("letterheadPreviewBox").innerHTML = `<img src="${savedLH}" style="max-height:110px; max-width:100%;" />`;
+      }
+
+      const cached = localStorage.getItem("bp_bootstrap_cache");
+      if (cached) applyBootstrap(JSON.parse(cached));
+
+      const res = await apiCall("getBootstrap");
+      if (res.ok) {
+        localStorage.setItem("bp_bootstrap_cache", JSON.stringify(res));
+        applyBootstrap(res);
+      } else if (!cached) {
+        showAlert("Could not connect to Google Sheet API: " + res.error, "err");
+      }
+    }
+
+    function applyBootstrap(data) {
+      STATE.bootstrap = data;
+      if (data.settings && data.settings.COMPANY_NAME) {
+        document.getElementById("hdrCompany").textContent = data.settings.COMPANY_NAME;
+        document.getElementById("setCompanyName").value = data.settings.COMPANY_NAME;
+      }
+
+      // Populate Shift Dropdowns & Auto-Detect Current IST Shift
+      const shiftSel = document.getElementById("loginShift");
+      const repShiftSel = document.getElementById("repShiftFilter");
+      shiftSel.innerHTML = "";
+      repShiftSel.innerHTML = `<option value="ALL">All Shifts</option>`;
+
+      const nowISTParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date()).split(":");
+      const curMins = parseInt(nowISTParts[0], 10) * 60 + parseInt(nowISTParts[1], 10);
+
+      (data.shifts || []).forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.Shift_Name;
+        opt.textContent = s.Shift_Name;
+        // Check if current IST time falls inside [Start_Time_24H, End_Time_24H]
+        const [sh, sm] = s.Start_Time_24H.split(":").map(Number);
+        const [eh, em] = s.End_Time_24H.split(":").map(Number);
+        const startM = sh * 60 + sm;
+        const endM = eh * 60 + em;
+        const inShift = startM < endM
+          ? (curMins >= startM && curMins < endM)
+          : (curMins >= startM || curMins < endM);
+        if (inShift) opt.selected = true;
+        shiftSel.appendChild(opt);
+
+        const opt2 = document.createElement("option");
+        opt2.value = s.Shift_Name;
+        opt2.textContent = s.Shift_Name;
+        repShiftSel.appendChild(opt2);
+      });
+
+      // Populate Employee Dropdowns
+      const activeUsers = (data.users || []).filter(u => u.Status === "Active");
+      const empSel = document.getElementById("loginEmpSelect");
+      const modSel = document.getElementById("modalEmpSelect");
+      empSel.innerHTML = `<option value="">-- Select Your Name --</option>`;
+      modSel.innerHTML = `<option value="">-- Select Employee --</option>`;
+      activeUsers.forEach(u => {
+        const label = `${u.Emp_ID} — ${u.Name} (${u.Role})`;
+        empSel.innerHTML += `<option value="${u.Emp_ID}">${label}</option>`;
+        if (u.Role !== "Manager") {
+          modSel.innerHTML += `<option value="${u.Emp_ID}">${label}</option>`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // LOGIN, DUAL-OPERATOR & INACTIVITY AUTO-LOCK
+    // =========================================================================
+    function resetInactivityTimer() {
+      clearTimeout(STATE.inactivityTimer);
+      if (!STATE.session) return;
+      STATE.inactivityTimer = setTimeout(() => {
+        if (STATE.activeChecklist) saveLocalDraft();
+        logoutSession(true);
+      }, 3 * 60 * 1000); // 3 minutes auto-lock on shared plant tablet
+    }
+    ["click", "touchstart", "keydown"].forEach(evt => document.addEventListener(evt, resetInactivityTimer));
+
+    async function handleLogin() {
+      const empId = document.getElementById("loginEmpId").value.trim().toUpperCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const shift = document.getElementById("loginShift").value;
+
+      if (!empId || !pin) return showAlert("Please enter both Employee ID and PIN.", "err");
+
+      const res = await apiCall("login", { emp_id: empId, pin: pin, shift: shift, record_attendance: true });
+      if (!res.ok) return showAlert(res.error, "err");
+
+      document.getElementById("loginPin").value = "";
+      document.getElementById("viewLogin").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      if (res.user.Role === "Manager") {
+        STATE.session = { op1: res.user, shift: shift, dateIST: res.today_ist };
+        document.getElementById("viewManager").classList.remove("hidden");
+        loadManagerData();
+        renderAdminTables();
+      } else {
+        STATE.session = { op1: res.user, op2: null, shift: shift, dateIST: res.today_ist };
+        openOperatorWorkspace();
+      }
+      resetInactivityTimer();
+    }
+
+    async function logoutSession(isAutoLock = false) {
+      if (STATE.session && STATE.session.op1 && STATE.session.op1.Role !== "Manager" && !isAutoLock) {
+        const ids = [STATE.session.op1.Emp_ID];
+        if (STATE.session.op2) ids.push(STATE.session.op2.Emp_ID);
+        await apiCall("punchOut", { emp_ids: ids, date_ist: STATE.session.dateIST, shift: STATE.session.shift }, true);
+      }
+      STATE.session = null;
+      STATE.activeChecklist = null;
+      STATE.handoverTo1 = null;
+      STATE.handoverTo2 = null;
+      clearTimeout(STATE.inactivityTimer);
+
+      document.getElementById("viewOperator").classList.add("hidden");
+      document.getElementById("viewManager").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("viewLogin").classList.remove("hidden");
+      if (isAutoLock) showAlert("Tablet auto-locked after 3 minutes of inactivity (draft saved locally).", "warn");
+    }
+
+    // =========================================================================
+    // OPERATOR WORKSPACE & DYNAMIC CHECKLIST RENDERER
+    // =========================================================================
+    function openOperatorWorkspace() {
+      const s = STATE.session;
+      document.getElementById("viewOperator").classList.remove("hidden");
+      document.getElementById("opShiftBanner").textContent = `${s.dateIST} • ${s.shift}`;
+      document.getElementById("op1Display").textContent = `${s.op1.Name} (${s.op1.Emp_ID}) [In: ${s.op1.Punch_In_IST}]`;
+
+      if (s.op2) {
+        document.getElementById("op2Wrapper").classList.remove("hidden");
+        document.getElementById("op2Display").textContent = `${s.op2.Name} (${s.op2.Emp_ID}) [In: ${s.op2.Punch_In_IST}]`;
+        document.getElementById("addOp2Btn").classList.add("hidden");
+      } else {
+        document.getElementById("op2Wrapper").classList.add("hidden");
+        document.getElementById("addOp2Btn").classList.remove("hidden");
+      }
+
+      // Filter checklists assigned to Operator's Role
+      const role = s.op1.Role;
+      const items = (STATE.bootstrap.checklist_master || []).filter(r =>
+        r.Assigned_Roles.split(",").map(x => x.trim().toLowerCase()).includes(role.toLowerCase())
+      );
+
+      const grouped = {};
+      items.forEach(it => {
+        if (!grouped[it.Checklist_ID]) {
+          grouped[it.Checklist_ID] = { id: it.Checklist_ID, name: it.Checklist_Name, freq: it.Frequency, count: 0 };
+        }
+        grouped[it.Checklist_ID].count++;
+      });
+
+      const grid = document.getElementById("assignedChecklistsGrid");
+      grid.innerHTML = "";
+      Object.values(grouped).forEach(chk => {
+        grid.innerHTML += `
+          <div class="card" style="cursor:pointer; border-top:4px solid var(--primary);" onclick="openChecklistForm('${chk.id}')">
+            <h3 style="color:var(--primary);">${chk.name}</h3>
+            <div class="chk-meta">${chk.freq} • ${chk.count} Checkpoints</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:12px; width:100%;">Open Checklist →</button>
+          </div>
+        `;
+      });
+    }
+
+    async function openChecklistForm(chkId) {
+      const items = (STATE.bootstrap.checklist_master || []).filter(r => r.Checklist_ID === chkId);
+      if (items.length === 0) return;
+
+      STATE.activeChecklist = { id: chkId, name: items[0].Checklist_Name, items: items };
+      STATE.handoverTo1 = null;
+      STATE.handoverTo2 = null;
+
+      document.getElementById("opChecklistPicker").classList.add("hidden");
+      document.getElementById("opFormContainer").classList.remove("hidden");
+      document.getElementById("activeFormTitle").textContent = items[0].Checklist_Name;
+      document.getElementById("activeFormMeta").textContent = `${STATE.session.dateIST} • ${STATE.session.shift}`;
+
+      if (chkId === "CHK_SHIFT_HANDOVER") {
+        document.getElementById("handoverAcceptBox").classList.remove("hidden");
+        document.getElementById("handoverAcceptedDisplay").textContent = "Status: Pending Incoming Operator Verification";
+      } else {
+        document.getElementById("handoverAcceptBox").classList.add("hidden");
+      }
+
+      // Check existing server draft/log or local draft for today + shift
+      let savedAnswers = {};
+      let savedRemarks = "";
+      const localKey = `bp_draft_${STATE.session.dateIST}_${STATE.session.shift}_${chkId}`;
+      const localRaw = localStorage.getItem(localKey);
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw);
+        savedAnswers = parsed.answers || {};
+        savedRemarks = parsed.remarks || "";
+      }
+
+      const srv = await apiCall("getShiftLog", {
+        date_ist: STATE.session.dateIST,
+        shift: STATE.session.shift,
+        checklist_id: chkId
+      });
+      if (srv.ok && srv.log && srv.log.Answers_JSON) {
+        try {
+          savedAnswers = Object.assign(savedAnswers, JSON.parse(srv.log.Answers_JSON));
+          if (srv.log.Remarks) savedRemarks = srv.log.Remarks;
+        } catch (e) {}
+      }
+
+      document.getElementById("formOverallRemarks").value = savedRemarks;
+      renderChecklistInputs(items, savedAnswers);
+    }
+
+    function renderChecklistInputs(items, savedAnswers) {
+      const body = document.getElementById("dynamicFormBody");
+      body.innerHTML = "";
+      let currentSection = "";
+
+      items.forEach(it => {
+        if (it.Section && it.Section !== currentSection) {
+          currentSection = it.Section;
+          body.innerHTML += `<div class="section-banner">${currentSection}</div>`;
+        }
+
+        const units = (!it.Parallel_Units || it.Parallel_Units === "Single")
+          ? ["Default"]
+          : it.Parallel_Units.split(",").map(u => u.trim());
+
+        let unitsHtml = `<div class="parallel-grid">`;
+        units.forEach(u => {
+          const fieldKey = `${it.Item_ID}__${u}`;
+          const prevVal = (savedAnswers[fieldKey] && savedAnswers[fieldKey].val) || "";
+          unitsHtml += `<div class="unit-box">`;
+          if (u !== "Default") unitsHtml += `<div class="unit-label">${u}</div>`;
+          unitsHtml += buildInputControl(fieldKey, it, prevVal);
+          unitsHtml += `</div>`;
+        });
+        unitsHtml += `</div>`;
+
+        body.innerHTML += `
+          <div class="chk-row" data-itemid="${it.Item_ID}">
+            <div class="chk-head">
+              <div>
+                <div class="chk-title">${it.Equipment ? `<span style="color:var(--primary);">[${it.Equipment}]</span> ` : ""}${it.Check_Item}</div>
+              </div>
+              <span class="target-tag">Target: ${it.Target_Spec || "OK"}</span>
+            </div>
+            ${unitsHtml}
+          </div>
+        `;
+      });
+    }
+
+    function buildInputControl(fieldKey, it, prevVal) {
+      if (it.Input_Type === "OK_NOTOK" || it.Input_Type === "PASS_FAIL" || it.Input_Type === "SELECT") {
+        const opts = (it.Options || "OK,Not OK").split(",").map(o => o.trim());
+        let btns = `<div class="choice-group" data-field="${fieldKey}">`;
+        opts.forEach(opt => {
+          const isFail = /not ok|fail|abnormal|insufficient|yes|not conducted|not cleaned|halt/i.test(opt) && !/no/i.test(opt);
+          const activeCls = prevVal === opt ? (isFail ? "active-fail" : "active-ok") : "";
+          btns += `<button type="button" class="choice-btn ${activeCls}" onclick="selectChoice('${fieldKey}', '${opt.replace(/'/g, "\\'")}', ${isFail}, this)">${opt}</button>`;
+        });
+        btns += `</div><input type="hidden" id="inp_${fieldKey}" value="${prevVal}" />`;
+        return btns;
+      } else if (it.Input_Type === "NUMBER") {
+        return `<div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" step="any" id="inp_${fieldKey}" value="${prevVal}" placeholder="Enter reading" oninput="saveLocalDraft()" />
+          <span style="font-weight:700; color:var(--muted);">${it.Unit || ""}</span>
+        </div>`;
+      } else {
+        return `<input type="text" id="inp_${fieldKey}" value="${prevVal}" placeholder="Enter details..." oninput="saveLocalDraft()" />`;
+      }
+    }
+
+    function selectChoice(fieldKey, val, isFail, btnEl) {
+      document.getElementById(`inp_${fieldKey}`).value = val;
+      const group = btnEl.parentElement;
+      Array.from(group.children).forEach(b => b.classList.remove("active-ok", "active-fail", "active-neutral"));
+      btnEl.classList.add(isFail ? "active-fail" : "active-ok");
+      saveLocalDraft();
+    }
+
+    function collectFormAnswers() {
+      const answers = {};
+      if (!STATE.activeChecklist) return answers;
+      STATE.activeChecklist.items.forEach(it => {
+        const units = (!it.Parallel_Units || it.Parallel_Units === "Single")
+          ? ["Default"]
+          : it.Parallel_Units.split(",").map(u => u.trim());
+        units.forEach(u => {
+          const fieldKey = `${it.Item_ID}__${u}`;
+          const el = document.getElementById(`inp_${fieldKey}`);
+          answers[fieldKey] = {
+            item_id: it.Item_ID,
+            section: it.Section,
+            equipment: it.Equipment,
+            check_item: it.Check_Item,
+            target: it.Target_Spec,
+            unit_name: u,
+            unit_label: it.Unit || "",
+            val: el ? el.value : ""
+          };
+        });
+      });
+      return answers;
+    }
+
+    function saveLocalDraft() {
+      if (!STATE.session || !STATE.activeChecklist) return;
+      const localKey = `bp_draft_${STATE.session.dateIST}_${STATE.session.shift}_${STATE.activeChecklist.id}`;
+      localStorage.setItem(localKey, JSON.stringify({
+        answers: collectFormAnswers(),
+        remarks: document.getElementById("formOverallRemarks").value
+      }));
+    }
+
+    function backToChecklistList() {
+      saveLocalDraft();
+      STATE.activeChecklist = null;
+      document.getElementById("opFormContainer").classList.add("hidden");
+      document.getElementById("opChecklistPicker").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // CO-OPERATOR & INCOMING HANDOVER PIN MODAL
+    // =========================================================================
+    function openCoOpModal(mode) {
+      STATE.pinModalMode = mode;
+      document.getElementById("modalEmpId").value = "";
+      document.getElementById("modalEmpPin").value = "";
+      document.getElementById("modalEmpSelect").value = "";
+
+      if (mode === "CO_OP") {
+        document.getElementById("pinModalTitle").textContent = "Add 2nd Operator (Same Shift)";
+        document.getElementById("pinModalDesc").textContent = "Second operator enters their ID & PIN to join this shift and record their Attendance Punch-In.";
+      } else {
+        document.getElementById("pinModalTitle").textContent = "Incoming Shift Operator Verification";
+        document.getElementById("pinModalDesc").textContent = "Incoming operator from next shift enters their PIN to accept duty handover.";
+      }
+      document.getElementById("pinModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function confirmPinModal() {
+      const empId = document.getElementById("modalEmpId").value.trim().toUpperCase();
+      const pin = document.getElementById("modalEmpPin").value.trim();
+      if (!empId || !pin) return showAlert("Enter Employee ID and PIN.", "err");
+
+      const isCoOp = STATE.pinModalMode === "CO_OP";
+      const res = await apiCall("login", {
+        emp_id: empId,
+        pin: pin,
+        shift: STATE.session.shift,
+        record_attendance: isCoOp
+      });
+
+      if (!res.ok) return showAlert(res.error, "err");
+      closeModal("pinModal");
+
+      if (STATE.pinModalMode === "CO_OP") {
+        STATE.session.op2 = res.user;
+        openOperatorWorkspace();
+        showAlert(`${res.user.Name} added as Co-Operator & Punched In at ${res.user.Punch_In_IST}`, "ok");
+      } else if (STATE.pinModalMode === "HANDOVER_1") {
+        STATE.handoverTo1 = `${res.user.Name} (${res.user.Emp_ID}) @ ${res.server_time_ist}`;
+        updateHandoverBadge();
+      } else if (STATE.pinModalMode === "HANDOVER_2") {
+        STATE.handoverTo2 = `${res.user.Name} (${res.user.Emp_ID}) @ ${res.server_time_ist}`;
+        updateHandoverBadge();
+      }
+    }
+
+    function updateHandoverBadge() {
+      const parts = [];
+      if (STATE.handoverTo1) parts.push("Incoming 1: " + STATE.handoverTo1);
+      if (STATE.handoverTo2) parts.push("Incoming 2: " + STATE.handoverTo2);
+      document.getElementById("handoverAcceptedDisplay").textContent = "Verified By → " + parts.join(" | ");
+    }
+
+    // =========================================================================
+    // SUBMIT CHECKLIST (DRAFT OR FINAL SUBMIT)
+    // =========================================================================
+    async function submitChecklist(status) {
+      const chk = STATE.activeChecklist;
+      const s = STATE.session;
+      const answers = collectFormAnswers();
+
+      if (status === "Submitted" && chk.id === "CHK_SHIFT_HANDOVER" && !STATE.handoverTo1) {
+        return showAlert("Incoming next-shift operator must verify their PIN before submitting Shift Handover!", "err");
+      }
+
+      const payload = {
+        date_ist: s.dateIST,
+        shift: s.shift,
+        checklist_id: chk.id,
+        checklist_name: chk.name,
+        op1_id: s.op1.Emp_ID,
+        op1_name: s.op1.Name,
+        op1_punch_in: s.op1.Punch_In_IST,
+        op2_id: s.op2 ? s.op2.Emp_ID : "",
+        op2_name: s.op2 ? s.op2.Name : "",
+        op2_punch_in: s.op2 ? s.op2.Punch_In_IST : "",
+        handover_to_1: STATE.handoverTo1 || "",
+        handover_to_2: STATE.handoverTo2 || "",
+        status: status,
+        answers: answers,
+        remarks: document.getElementById("formOverallRemarks").value,
+        auto_punch_out: (status === "Submitted" && chk.id === "CHK_SHIFT_HANDOVER")
+      };
+
+      const res = await apiCall("saveShiftLog", payload, true);
+      if (res.ok) {
+        if (status === "Submitted") {
+          localStorage.removeItem(`bp_draft_${s.dateIST}_${s.shift}_${chk.id}`);
+          showAlert(`${chk.name} SUBMITTED at ${res.saved_at_ist}!`, "ok");
+          backToChecklistList();
+        } else {
+          saveLocalDraft();
+          showAlert(`Draft saved at ${res.saved_at_ist}.`, "ok");
+        }
+      } else {
+        showAlert("Save failed: " + res.error, "err");
+      }
+    }
+
+    // =========================================================================
+    // MANAGER DASHBOARD: REPORTS, SEPARATE PRINTING, EXCEL EXPORT & ADMIN
+    // =========================================================================
+    function switchMgrTab(tabKey, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["reports", "attendance", "users", "shifts", "builder", "pdfsettings"].forEach(k => {
+        document.getElementById(`mgrTab_${k}`).classList.toggle("hidden", k !== tabKey);
+      });
+    }
+
+    async function loadManagerData() {
+      const res = await apiCall("getManagerReports");
+      if (!res.ok) return showAlert("Failed to fetch reports: " + res.error, "err");
+      STATE.reportsCache = res;
+      renderSeparateChecklistCards();
+      renderFilteredLogsTable();
+      renderAttendanceTable();
+    }
+
+    function parseDDMMYYYY(str) {
+      if (!str) return null;
+      const [d, m, y] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getFilteredLogs(chkId = null) {
+      const fromVal = document.getElementById("repFromDate").value;
+      const toVal = document.getElementById("repToDate").value || fromVal;
+      const shiftVal = document.getElementById("repShiftFilter").value;
+      const fromD = fromVal ? new Date(fromVal + "T00:00:00") : null;
+      const toD = toVal ? new Date(toVal + "T23:59:59") : null;
+
+      return (STATE.reportsCache.shift_logs || []).filter(r => {
+        if (chkId && r.Checklist_ID !== chkId) return false;
+        if (shiftVal !== "ALL" && r.Shift !== shiftVal) return false;
+        const rd = parseDDMMYYYY(r.Date_IST);
+        if (fromD && rd && rd < fromD) return false;
+        if (toD && rd && rd > toD) return false;
+        return true;
+      });
+    }
+
+    function renderSeparateChecklistCards() {
+      const master = STATE.bootstrap.checklist_master || [];
+      const uniqueChks = {};
+      master.forEach(m => {
+        if (!uniqueChks[m.Checklist_ID]) uniqueChks[m.Checklist_ID] = m.Checklist_Name;
+      });
+
+      const container = document.getElementById("separateChecklistCards");
+      container.innerHTML = "";
+
+      Object.entries(uniqueChks).forEach(([cid, cname]) => {
+        const count = getFilteredLogs(cid).length;
+        container.innerHTML += `
+          <div class="card" style="border-left:5px solid var(--primary); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <h3 style="margin:0; font-size:16px; color:var(--dark);">${cname}</h3>
+              <span class="target-tag">${count} Records</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openCustomPrintModal('${cid}')">🖨️ Custom PDF / Print</button>
+              <button class="btn btn-outline btn-sm" onclick="exportChecklistExcel('${cid}', '${cname.replace(/'/g, "")}')">📊 Export Excel (.xlsx)</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderFilteredLogsTable() {
+      const logs = getFilteredLogs();
+      const tbody = document.querySelector("#mgrLogsTable tbody");
+      tbody.innerHTML = "";
+      logs.slice().reverse().forEach(r => {
+        const ops = `${r.Op1_Name} (${r.Op1_PunchIn_IST || "-"})` + (r.Op2_Name ? `<br>+ ${r.Op2_Name} (${r.Op2_PunchIn_IST || "-"})` : "");
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.Date_IST}</td>
+            <td>${r.Shift}</td>
+            <td><strong>${r.Checklist_Name}</strong></td>
+            <td>${ops}</td>
+            <td><span class="target-tag">${r.Status}</span></td>
+            <td>${r.Submitted_At_IST || r.Last_Updated_IST}</td>
+            <td><button class="btn btn-primary btn-sm" onclick="openCustomPrintModal('${r.Checklist_ID}', '${r.Log_ID}')">Print Single</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    ["repFromDate", "repToDate", "repShiftFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        renderSeparateChecklistCards();
+        renderFilteredLogsTable();
+      });
+    });
+
+    // =========================================================================
+    // ATTENDANCE REGISTER & EXCEL EXPORT
+    // =========================================================================
+    function getFilteredAttendance() {
+      const fromVal = document.getElementById("attFromDate").value;
+      const toVal = document.getElementById("attToDate").value || fromVal;
+      const fromD = fromVal ? new Date(fromVal + "T00:00:00") : null;
+      const toD = toVal ? new Date(toVal + "T23:59:59") : null;
+
+      return (STATE.reportsCache.attendance_logs || []).filter(a => {
+        const ad = parseDDMMYYYY(a.Date_IST);
+        if (fromD && ad && ad < fromD) return false;
+        if (toD && ad && ad > toD) return false;
+        return true;
+      });
+    }
+
+    function renderAttendanceTable() {
+      const rows = getFilteredAttendance();
+      const tbody = document.querySelector("#attendanceTable tbody");
+      tbody.innerHTML = "";
+      rows.slice().reverse().forEach(a => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${a.Date_IST}</td>
+            <td><strong>${a.Emp_ID}</strong></td>
+            <td>${a.Employee_Name}</td>
+            <td>${a.Role}</td>
+            <td>${a.Shift}</td>
+            <td>${a.Punch_In_IST}</td>
+            <td>${a.Punch_Out_IST || "<em>Active / In-Duty</em>"}</td>
+            <td>${a.Duration_Mins || "-"}</td>
+            <td>${a.Status}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function exportAttendanceExcel() {
+      const rows = getFilteredAttendance().map(a => ({
+        "Date (IST)": a.Date_IST,
+        "Employee ID": a.Emp_ID,
+        "Employee Name": a.Employee_Name,
+        "Role": a.Role,
+        "Shift": a.Shift,
+        "Punch-In (IST)": a.Punch_In_IST,
+        "Punch-Out (IST)": a.Punch_Out_IST || "In-Duty",
+        "Duration (Mins)": a.Duration_Mins,
+        "Status": a.Status
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Attendance_IST");
+      XLSX.writeFile(wb, `Belagavi_Proteins_Attendance_${getISTDateString()}.xlsx`);
+    }
+
+    function exportChecklistExcel(chkId, chkName) {
+      const logs = getFilteredLogs(chkId);
+      const flatRows = [];
+      logs.forEach(l => {
+        let ans = {};
+        try { ans = JSON.parse(l.Answers_JSON || "{}"); } catch (e) {}
+        Object.values(ans).forEach(item => {
+          flatRows.push({
+            "Date (IST)": l.Date_IST,
+            "Shift": l.Shift,
+            "Operator 1": l.Op1_Name,
+            "Op1 Punch-In (IST)": l.Op1_PunchIn_IST,
+            "Operator 2": l.Op2_Name || "-",
+            "Op2 Punch-In (IST)": l.Op2_PunchIn_IST || "-",
+            "Incoming Handover To": [l.Handover_To_1, l.Handover_To_2].filter(Boolean).join(" | "),
+            "Section": item.section,
+            "Equipment": item.equipment,
+            "Unit": item.unit_name === "Default" ? "" : item.unit_name,
+            "Check Item": item.check_item,
+            "Target": item.target,
+            "Recorded Value": `${item.val} ${item.unit_label || ""}`.trim(),
+            "Submitted At (IST)": l.Submitted_At_IST || l.Last_Updated_IST,
+            "Remarks": l.Remarks
+          });
+        });
+      });
+      if (flatRows.length === 0) return showAlert("No records found in selected date range for Excel export.", "warn");
+      const ws = XLSX.utils.json_to_sheet(flatRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, chkId.substring(0, 30));
+      XLSX.writeFile(wb, `Belagavi_Proteins_${chkName.replace(/\s+/g, "_")}_${getISTDateString()}.xlsx`);
+    }
+
+    // =========================================================================
+    // CUSTOMIZABLE PDF PRINT GENERATOR (LETTERHEAD, PAPER SIZE, SIGNATURES)
+    // =========================================================================
+    let SINGLE_LOG_FILTER = null;
+
+    function openCustomPrintModal(targetId, specificLogId = null) {
+      STATE.printTargetId = targetId;
+      SINGLE_LOG_FILTER = specificLogId;
+
+      const fromD = targetId === "ATTENDANCE"
+        ? document.getElementById("attFromDate").value
+        : document.getElementById("repFromDate").value;
+      const toD = targetId === "ATTENDANCE"
+        ? document.getElementById("attToDate").value
+        : document.getElementById("repToDate").value;
+
+      let title = "EMPLOYEE ATTENDANCE REGISTER (IST)";
+      if (targetId !== "ATTENDANCE") {
+        const found = (STATE.bootstrap.checklist_master || []).find(m => m.Checklist_ID === targetId);
+        title = found ? found.Checklist_Name.toUpperCase() : targetId;
+      }
+
+      document.getElementById("prtMainTitle").value = title;
+      document.getElementById("prtSubTitle").value = `${document.getElementById("setSubHeading").value} | Period: ${fromD} to ${toD}`;
+      document.getElementById("prtPaperSize").value = document.getElementById("setDefaultPaper").value;
+      document.getElementById("printConfigModal").classList.add("open");
+    }
+
+    function executeCustomPrint() {
+      closeModal("printConfigModal");
+      const title = document.getElementById("prtMainTitle").value;
+      const subTitle = document.getElementById("prtSubTitle").value;
+      const paperSize = document.getElementById("prtPaperSize").value;
+      const orient = document.getElementById("prtOrientation").value;
+      const fSize = document.getElementById("prtFontSize").value;
+      const footerNote = document.getElementById("prtFooterNote").value;
+      const lhImg = localStorage.getItem("bp_letterhead_b64");
+
+      // Inject dynamic @page rule for paper size & orientation
+      let styleTag = document.getElementById("dynamicPageStyle");
+      if (!styleTag) {
+        styleTag = document.createElement("style");
+        styleTag.id = "dynamicPageStyle";
+        document.head.appendChild(styleTag);
+      }
+      styleTag.innerHTML = `@page { size: ${paperSize} ${orient}; margin: 12mm; }`;
+
+      const headerHtml = lhImg
+        ? `<div style="text-align:center; margin-bottom:10px;"><img src="${lhImg}" style="max-width:100%; max-height:110px;" /></div>`
+        : `<div style="border-bottom:3px solid #A51D59; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+             <div>
+               <div style="font-size:20px; font-weight:900; color:#A51D59;">${document.getElementById("setCompanyName").value}</div>
+               <div style="font-size:12px; color:#444;">Kittur, Karnataka</div>
+             </div>
+             <div style="text-align:right; font-size:11px; color:#555;">Printed: ${getISTFullString()}</div>
+           </div>`;
+
+      let bodyHtml = "";
+      if (STATE.printTargetId === "ATTENDANCE") {
+        const rows = getFilteredAttendance();
+        bodyHtml = `<table style="width:100%; border-collapse:collapse; font-size:${fSize};">
+          <thead><tr>
+            <th style="background:#A51D59;color:#fff;">Date (IST)</th>
+            <th style="background:#A51D59;color:#fff;">Emp ID</th>
+            <th style="background:#A51D59;color:#fff;">Name</th>
+            <th style="background:#A51D59;color:#fff;">Role</th>
+            <th style="background:#A51D59;color:#fff;">Shift</th>
+            <th style="background:#A51D59;color:#fff;">Punch-In (IST)</th>
+            <th style="background:#A51D59;color:#fff;">Punch-Out (IST)</th>
+            <th style="background:#A51D59;color:#fff;">Duration</th>
+          </tr></thead><tbody>
+          ${rows.map(a => `<tr>
+            <td>${a.Date_IST}</td><td>${a.Emp_ID}</td><td>${a.Employee_Name}</td><td>${a.Role}</td>
+            <td>${a.Shift}</td><td>${a.Punch_In_IST}</td><td>${a.Punch_Out_IST || "-"}</td><td>${a.Duration_Mins || "-"} mins</td>
+          </tr>`).join("")}
+          </tbody></table>
+          <div style="margin-top:45px; display:flex; justify-content:space-between; font-size:13px;">
+            <div>___________________________<br><strong>HR / Shift Supervisor Signature</strong></div>
+            <div>___________________________<br><strong>Plant Manager Signature</strong></div>
+          </div>`;
+      } else {
+        let logs = getFilteredLogs(STATE.printTargetId);
+        if (SINGLE_LOG_FILTER) logs = logs.filter(l => l.Log_ID === SINGLE_LOG_FILTER);
+
+        if (logs.length === 0) {
+          bodyHtml = `<p>No inspection records found for the selected filter.</p>`;
+        } else {
+          bodyHtml = logs.map((l, idx) => {
+            let ans = {};
+            try { ans = JSON.parse(l.Answers_JSON || "{}"); } catch (e) {}
+            const rowsHtml = Object.values(ans).map((it, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${it.section || "-"}</td>
+                <td>${it.equipment || "-"} ${it.unit_name !== "Default" ? `(${it.unit_name})` : ""}</td>
+                <td>${it.check_item}</td>
+                <td>${it.target}</td>
+                <td><strong>${it.val} ${it.unit_label || ""}</strong></td>
+              </tr>
+            `).join("");
+
+            return `
+              <div style="${idx > 0 ? "page-break-before:always; margin-top:20px;" : ""}">
+                <div style="background:#F8F2F5; border:1px solid #D9CED4; padding:8px 12px; margin-bottom:10px; font-size:12px;">
+                  <strong>Date:</strong> ${l.Date_IST} &nbsp;|&nbsp; <strong>Shift:</strong> ${l.Shift} &nbsp;|&nbsp;
+                  <strong>Status:</strong> ${l.Status} &nbsp;|&nbsp; <strong>Submitted:</strong> ${l.Submitted_At_IST || l.Last_Updated_IST}<br>
+                  <strong>Operator 1:</strong> ${l.Op1_Name} (Punch-In: ${l.Op1_PunchIn_IST || "-"})
+                  ${l.Op2_Name ? `&nbsp;|&nbsp; <strong>Operator 2:</strong> ${l.Op2_Name} (Punch-In: ${l.Op2_PunchIn_IST || "-"})` : ""}
+                  ${l.Handover_To_1 ? `<br><strong>Handover Accepted By:</strong> ${l.Handover_To_1} ${l.Handover_To_2 ? " & " + l.Handover_To_2 : ""}` : ""}
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-size:${fSize};">
+                  <thead><tr>
+                    <th style="background:#A51D59;color:#fff;width:36px;">#</th>
+                    <th style="background:#A51D59;color:#fff;">Section</th>
+                    <th style="background:#A51D59;color:#fff;">Equipment / Unit</th>
+                    <th style="background:#A51D59;color:#fff;">Checkpoint</th>
+                    <th style="background:#A51D59;color:#fff;">Target</th>
+                    <th style="background:#A51D59;color:#fff;">Recorded Status / Reading</th>
+                  </tr></thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+                ${l.Remarks ? `<div style="margin-top:8px; font-size:12px;"><strong>Shift Remarks:</strong> ${l.Remarks}</div>` : ""}
+                <div style="margin-top:42px; display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; font-size:12px; text-align:center;">
+                  <div>_________________________<br><strong>Operator 1 Signature</strong><br>(${l.Op1_Name})</div>
+                  <div>_________________________<br><strong>Operator 2 / Handover Sign</strong><br>(${l.Op2_Name || l.Handover_To_1 || "N/A"})</div>
+                  <div>_________________________<br><strong>Plant Manager Signature</strong></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      document.getElementById("printArea").innerHTML = `
+        ${headerHtml}
+        <div style="text-align:center; margin-bottom:12px;">
+          <div style="font-size:17px; font-weight:800; color:#18181B;">${title}</div>
+          <div style="font-size:12px; color:#555;">${subTitle}</div>
+        </div>
+        ${bodyHtml}
+        <div style="margin-top:18px; border-top:1px solid #CCC; padding-top:6px; font-size:11px; color:#555; text-align:center;">${footerNote}</div>
+      `;
+
+      setTimeout(() => window.print(), 250);
+    }
+
+    // =========================================================================
+    // ADMIN ACTIONS (USERS, SHIFTS, CHECKLISTS, PARALLEL UNITS, BRANDING)
+    // =========================================================================
+    function renderAdminTables() {
+      const users = (STATE.bootstrap && STATE.bootstrap.users) || [];
+      document.querySelector("#usersDirTable tbody").innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${u.Emp_ID}</strong></td><td>${u.Name}</td><td>${u.Role}</td><td>${u.Status}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="fillUserForm('${u.Emp_ID}','${u.Name.replace(/'/g,"")}','${u.Role}','${u.Status}')">Edit</button></td>
+        </tr>
+      `).join("");
+
+      const shifts = (STATE.bootstrap && STATE.bootstrap.shifts) || [];
+      document.querySelector("#shiftsDirTable tbody").innerHTML = shifts.map(s => `
+        <tr>
+          <td>${s.Shift_ID}</td><td>${s.Shift_Name}</td><td>${s.Start_Time_24H}</td><td>${s.End_Time_24H}</td><td>${s.Status}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="fillShiftForm('${s.Shift_ID}','${s.Shift_Name}','${s.Start_Time_24H}','${s.End_Time_24H}','${s.Status}')">Edit</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function fillUserForm(id, name, role, status) {
+      document.getElementById("admEmpId").value = id;
+      document.getElementById("admEmpName").value = name;
+      document.getElementById("admEmpRole").value = role;
+      document.getElementById("admEmpStatus").value = status;
+    }
+
+    function fillShiftForm(id, name, st, et, status) {
+      document.getElementById("admShiftId").value = id;
+      document.getElementById("admShiftName").value = name;
+      document.getElementById("admShiftStart").value = st;
+      document.getElementById("admShiftEnd").value = et;
+      document.getElementById("admShiftStatus").value = status;
+    }
+
+    async function saveEmployeeAdmin() {
+      const res = await apiCall("adminSaveUser", {
+        emp_id: document.getElementById("admEmpId").value,
+        name: document.getElementById("admEmpName").value,
+        role: document.getElementById("admEmpRole").value,
+        pin: document.getElementById("admEmpPin").value,
+        status: document.getElementById("admEmpStatus").value
+      });
+      if (res.ok) { showAlert(res.message, "ok"); initApp().then(renderAdminTables); }
+      else showAlert(res.error, "err");
+    }
+
+    async function saveShiftAdmin() {
+      const res = await apiCall("adminSaveShift", {
+        shift_id: document.getElementById("admShiftId").value,
+        shift_name: document.getElementById("admShiftName").value,
+        start_time: document.getElementById("admShiftStart").value,
+        end_time: document.getElementById("admShiftEnd").value,
+        status: document.getElementById("admShiftStatus").value
+      });
+      if (res.ok) { showAlert(res.message, "ok"); initApp().then(renderAdminTables); }
+      else showAlert(res.error, "err");
+    }
+
+    async function addParallelUnitAdmin() {
+      const res = await apiCall("adminAddParallelUnit", {
+        checklist_id: document.getElementById("expChkId").value,
+        section: document.getElementById("expSection").value,
+        new_unit: document.getElementById("expNewUnit").value
+      });
+      if (res.ok) { showAlert(res.message, "ok"); initApp(); }
+      else showAlert(res.error, "err");
+    }
+
+    async function addChecklistItemAdmin() {
+      const res = await apiCall("adminSaveChecklistItem", {
+        checklist_id: document.getElementById("bldChkId").value,
+        checklist_name: document.getElementById("bldChkName").value,
+        assigned_roles: document.getElementById("bldRoles").value,
+        section: document.getElementById("bldSection").value,
+        equipment: document.getElementById("bldEquip").value,
+        check_item: document.getElementById("bldItem").value,
+        target_spec: document.getElementById("bldTarget").value,
+        input_type: document.getElementById("bldType").value,
+        unit: document.getElementById("bldUnit").value,
+        parallel_units: "Single"
+      });
+      if (res.ok) { showAlert(res.message, "ok"); initApp(); }
+      else showAlert(res.error, "err");
+    }
+
+    function handleLetterheadUpload(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        localStorage.setItem("bp_letterhead_b64", e.target.result);
+        document.getElementById("letterheadPreviewBox").innerHTML = `<img src="${e.target.result}" style="max-height:110px; max-width:100%;" />`;
+        showAlert("Letterhead image uploaded and saved for PDF printing!", "ok");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function savePdfBranding() {
+      const cname = document.getElementById("setCompanyName").value;
+      const sub = document.getElementById("setSubHeading").value;
+      const paper = document.getElementById("setDefaultPaper").value;
+      const res = await apiCall("adminSaveSettings", {
+        settings: { COMPANY_NAME: cname, PLANT_LOCATION: sub, DEFAULT_PAPER_SIZE: paper }
+      });
+      if (res.ok) {
+        document.getElementById("hdrCompany").textContent = cname;
+        showAlert("Branding and PDF defaults saved.", "ok");
+      }
+    }
+
+    // Boot application
+    initApp();
+  </script>
+</body>
+</html>
