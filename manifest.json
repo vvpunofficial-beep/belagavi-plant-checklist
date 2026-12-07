@@ -1,0 +1,25 @@
+{
+  "name": "Belagavi Proteins — Plant Operations App",
+  "short_name": "Belagavi Plant",
+  "description": "Digital Plant Checklists, Shift Handover, Attendance & Manager Reporting for Belagavi Proteins Pvt Ltd",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141414",
+  "theme_color": "#A51D59",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
